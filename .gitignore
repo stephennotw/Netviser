@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# App data
+instance/
+*.db
+*.sqlite3
+uploads/
+reports/
+
+# Environment
+.env
+.env.local
+
+# GeoIP database
+data/GeoLite2-City.mmdb
+
+# Logs
+*.log

@@ -1,0 +1,3 @@
+# Place IOC feed CSV files here
+# Format: one IP or domain per line (or first column of CSV)
+# Lines starting with # are ignored
