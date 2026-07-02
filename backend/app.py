@@ -51,6 +51,23 @@ def _to_dict(obj):
     return obj
 
 
+def _resolve_hostnames(nodes: list, dns_queries: list, tls_results: list) -> list:
+    """Map IPs to hostnames using DNS answers and TLS SNI, so IOC domain
+    feeds and the graph UI have something to match/display against node.ip."""
+    hostname_by_ip = {}
+    for q in dns_queries:
+        for ip in q.response_ips:
+            hostname_by_ip.setdefault(ip, q.query_name)
+    for t in tls_results:
+        if t.server_name:
+            hostname_by_ip.setdefault(t.dst_ip, t.server_name)
+
+    for node in nodes:
+        if node.ip in hostname_by_ip:
+            node.hostname = hostname_by_ip[node.ip]
+    return nodes
+
+
 # ── Page routes ────────────────────────────────────────────────
 
 @app.get("/", response_class=HTMLResponse)
@@ -101,6 +118,9 @@ async def analyze_pcap(file: UploadFile = File(...)):
     tls_results = []
     if parsed.get("tls_packets"):
         tls_results = tls_analyzer.analyze(parsed["tls_packets"])
+
+    # Resolve hostnames from DNS answers / TLS SNI (needed for IOC domain matching)
+    nodes = _resolve_hostnames(nodes, dns_queries, tls_results)
 
     # IOC matching
     nodes = ioc_matcher.match_nodes(nodes)
